@@ -66,17 +66,18 @@
       </button>
 
       <div id="luMenu" class="lu-menu" aria-hidden="true">
-        <a class="lu-item" href="topic1.html"  data-lu="1"><span class="lu-num">LU 1</span><span class="lu-name">Introduction to Communication</span></a>
-        <a class="lu-item" href="topic2.html"  data-lu="2"><span class="lu-num">LU 2</span><span class="lu-name">Identity and Perception</span></a>
-        <a class="lu-item" href="topic3.html"  data-lu="3"><span class="lu-num">LU 3</span><span class="lu-name">Communication Contexts</span></a>
-        <a class="lu-item" href="topic4.html"  data-lu="4"><span class="lu-num">LU 4</span><span class="lu-name">Communication and Media</span></a>
-        <a class="lu-item" href="topic5.html"  data-lu="5"><span class="lu-num">LU 5</span><span class="lu-name">Perception and Identity</span></a>
-        <a class="lu-item" href="topic6.html"  data-lu="6"><span class="lu-num">LU 6</span><span class="lu-name">Verbal and Nonverbal Messages</span></a>
-        <a class="lu-item" href="topic7.html"  data-lu="7"><span class="lu-num">LU 7</span><span class="lu-name">Listening</span></a>
-        <a class="lu-item" href="topic8.html"  data-lu="8"><span class="lu-num">LU 8</span><span class="lu-name">Interpersonal Relationship</span></a>
-        <a class="lu-item" href="topic9.html"  data-lu="9"><span class="lu-num">LU 9</span><span class="lu-name">Small Group & Organizational Communication</span></a>
-        <a class="lu-item" href="topic10.html" data-lu="10"><span class="lu-num">LU 10</span><span class="lu-name">Conflict Management & Social Media</span></a>
+        <a class="lu-item" href="topic1.html"  data-lu="1"><span class="lu-num">LU 1</span><span class="lu-name">Fundamental of Communication</span></a>
+        <a class="lu-item" href="topic2.html"  data-lu="2"><span class="lu-num">LU 2</span><span class="lu-name">Perception, the Self &amp; Communication</span></a>
+        <a class="lu-item" href="topic3.html"  data-lu="3"><span class="lu-num">LU 3</span><span class="lu-name">Language and Meaning</span></a>
+        <a class="lu-item" href="topic4.html"  data-lu="4"><span class="lu-num">LU 4</span><span class="lu-name">Nonverbal Communication</span></a>
+        <a class="lu-item" href="topic5.html"  data-lu="5"><span class="lu-num">LU 5</span><span class="lu-name">Mindful Listening</span></a>
+        <a class="lu-item" href="topic6.html"  data-lu="6"><span class="lu-num">LU 6</span><span class="lu-name">Interpersonal Communication</span></a>
+        <a class="lu-item" href="topic7.html"  data-lu="7"><span class="lu-num">LU 7</span><span class="lu-name">Small Group Communication</span></a>
+        <a class="lu-item" href="topic8.html"  data-lu="8"><span class="lu-num">LU 8</span><span class="lu-name">Organizational Communication</span></a>
+        <a class="lu-item" href="topic9.html"  data-lu="9"><span class="lu-num">LU 9</span><span class="lu-name">Conflict Management</span></a>
+        <a class="lu-item" href="topic10.html" data-lu="10"><span class="lu-num">LU 10</span><span class="lu-name">Communication and Media</span></a>
       </div>
+      
     </div>
   </div>
 </nav>
@@ -278,7 +279,7 @@
     <span class="hint-label">Click the sphere to begin</span>
   </div>
   <span class="bottom-divider">·</span>
-  <span class="credit-line"><strong>© 2026 by Fong Jia Jin | Email: 99003@siswa.unimas.my</strong></span>
+  <span class="credit-line"><strong>© 2026 by Fong Jia Jin | Email: 85837@siswa.unimas.my</strong></span>
   <button id="nextStateBtn" class="next-state-btn" aria-label="Next view" title="Next view">
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M3 7H11M11 7L7 3M11 7L7 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -416,7 +417,6 @@
   const hintLabel = document.querySelector('.hint-label');
   if (!btn) return;
 
-  // ★ 修复：纯字符串，之前误写成 <strong>'...'</strong>
   const hints = {
     main: 'Click the sphere to begin',
     about: 'Click the sphere to focus',
@@ -451,8 +451,7 @@
 })();
 
 // ============================================================
-// 文字块滚动高光线（★ 已移除自定义 wheel / touchmove 监听）
-// 鼠标滚轮、触控板、触摸屏全部由浏览器原生处理
+// 滚轮滚动 + 上下高光线检测（★ 增强版：容差 + 触摸支持）
 // ============================================================
 (function initScrollableText() {
   const scrollables = document.querySelectorAll('.intro-text, .intro-bio');
@@ -471,7 +470,47 @@
       el.classList.toggle('can-scroll-down', !atBottom);
     }
 
-    // 原生滚动会触发 scroll 事件，用它更新高光线
+    // ★ 滚轮：加容差，避免精确比较失效
+    el.addEventListener('wheel', (e) => {
+      const canScroll = el.scrollHeight - el.clientHeight > 1;
+      if (!canScroll) return;
+
+      const atTop = el.scrollTop <= 0;
+      const atBottom =
+        Math.ceil(el.scrollTop + el.clientHeight) >= el.scrollHeight - 1;
+
+      if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      el.scrollTop += e.deltaY;
+    }, { passive: false });
+
+    // ★ 触摸设备支持
+    let touchStartY = 0;
+    el.addEventListener('touchstart', (e) => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    el.addEventListener('touchmove', (e) => {
+      const canScroll = el.scrollHeight - el.clientHeight > 1;
+      if (!canScroll) return;
+
+      const currentY = e.touches[0].clientY;
+      const deltaY = touchStartY - currentY;
+
+      const atTop = el.scrollTop <= 0;
+      const atBottom =
+        Math.ceil(el.scrollTop + el.clientHeight) >= el.scrollHeight - 1;
+
+      if ((atTop && deltaY < 0) || (atBottom && deltaY > 0)) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      el.scrollTop += deltaY;
+      touchStartY = currentY;
+    }, { passive: false });
+
     el.addEventListener('scroll', updateScrollHint, { passive: true });
 
     window.addEventListener('resize', updateScrollHint);
