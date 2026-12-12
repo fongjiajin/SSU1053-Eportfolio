@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'; // ★ 新增导入 DRACOLoader
 
 // ============================================================
 // Topic 页面的 3D 行星
@@ -66,7 +67,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     'neptune.glb':  1.00
   };
 
+  // ★ 1. 创建 DRACOLoader 实例
+  const dracoLoader = new DRACOLoader();
+  // ★ 2. 设置解码器路径（使用 Google 官方 CDN）
+  dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.9/');
+
+  // ★ 3. 创建 GLTFLoader 并绑定 DRACOLoader
   const loader = new GLTFLoader();
+  loader.setDRACOLoader(dracoLoader);
+
   loader.load(
     modelPath,
     (gltf) => {
