@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'; // ★ 新增导入 DRACOLoader
 
 // ============================================================
 // 基础场景
@@ -291,9 +292,17 @@ let mainCameraPos = new THREE.Vector3();
 let mainCameraTarget = new THREE.Vector3();
 
 // ============================================================
-// 加载模型
+// 加载模型 (★ 修改了这里，加入 DRACOLoader)
 // ============================================================
 const loader = new GLTFLoader();
+
+// ★ 1. 创建 DRACOLoader 实例
+const dracoLoader = new DRACOLoader();
+// ★ 2. 设置解码器路径（使用 Google 官方 CDN）
+dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.9/');
+// ★ 3. 绑定到 GLTFLoader
+loader.setDRACOLoader(dracoLoader);
+
 loader.load(
   'models/thinker.glb',
   (gltf) => {
